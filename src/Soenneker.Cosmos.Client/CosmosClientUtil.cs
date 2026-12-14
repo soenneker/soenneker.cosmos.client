@@ -19,6 +19,7 @@ using System.Net.Http;
 using System.Net.Security;
 using System.Text;
 using System.Buffers;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -33,6 +34,7 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
     private readonly string _endpoint;
     private readonly string _accountKey;
     private readonly string _defaultClientKey;
+    private static readonly ConditionalWeakTable<string, ConditionalWeakTable<string, string>> _clientKeys = new();
 
     private readonly SingletonDictionary<CosmosClient, string, string> _clients;
 
@@ -159,7 +161,9 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
     private static string CreateClientKey(string endpoint, string accountKey)
     {
-        return string.Concat(endpoint, "|", GetAccountKeyHash(accountKey));
+        // Weak identity keys keep rotating credentials out of the cache once callers release them.
+        return _clientKeys.GetValue(accountKey, static _ => new ConditionalWeakTable<string, string>())
+                          .GetOrAdd(endpoint, static (url, key) => string.Concat(url, "|", GetAccountKeyHash(key)), accountKey);
     }
 
     private static string GetAccountKeyHash(string accountKey)
