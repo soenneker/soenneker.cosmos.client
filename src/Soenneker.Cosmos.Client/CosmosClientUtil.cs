@@ -118,7 +118,8 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
                     const int timeoutSecs = 120;
 
-                    state.logger.LogDebug("Setting timeout for Cosmos to {timeout}s", timeoutSecs);
+                    if (state.logger.IsEnabled(LogLevel.Debug))
+                        state.logger.LogDebug("Setting timeout for Cosmos to {timeout}s", timeoutSecs);
 
                     httpClientOptions = new HttpClientOptions
                     {
