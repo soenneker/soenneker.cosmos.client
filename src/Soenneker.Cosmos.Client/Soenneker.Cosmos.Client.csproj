@@ -46,8 +46,8 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Cosmos.Serializer" Version="11.0.2851" />
-        <PackageReference Include="Soenneker.Enums.DeployEnvironment" Version="11.0.278" />
+        <PackageReference Include="Soenneker.Enums.DeployEnvironment" Version="11.0.279" />
         <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.924" />
-        <PackageReference Include="Soenneker.Utils.HttpClientCache" Version="11.0.2216" />
+        <PackageReference Include="Soenneker.Utils.HttpClientCache" Version="11.0.2217" />
     </ItemGroup>
 </Project>
