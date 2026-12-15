@@ -50,8 +50,6 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
     private static readonly TimeSpan _pooledLifetime = TimeSpan.FromMinutes(10);
 
-    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("The default Cosmos serializer relies on reflection. Supply generated serialization metadata for trimming or Native AOT.")]
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The default Cosmos serializer relies on reflection. Supply generated serialization metadata for trimming or Native AOT.")]
     public CosmosClientUtil(IConfiguration config, IMemoryStreamUtil memoryStreamUtil, ILogger<CosmosClientUtil> logger,
         IHttpClientCache httpClientCache)
     {
