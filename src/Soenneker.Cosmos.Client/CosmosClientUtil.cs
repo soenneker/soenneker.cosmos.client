@@ -14,6 +14,8 @@ using Soenneker.Utils.HttpClientCache.Abstract;
 using Soenneker.Utils.MemoryStream.Abstract;
 using Soenneker.Dictionaries.Singletons;
 using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using System.Collections.Concurrent;
 using System.Net.Http;
 using System.Net.Security;
@@ -50,8 +52,22 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
     private static readonly TimeSpan _pooledLifetime = TimeSpan.FromMinutes(10);
 
+    [RequiresUnreferencedCode("Reflection serialization requires preserved document members. Supply a generated JsonSerializerContext instead.")]
+    [RequiresDynamicCode("Reflection serialization can require runtime code generation. Supply a generated JsonSerializerContext instead.")]
     public CosmosClientUtil(IConfiguration config, IMemoryStreamUtil memoryStreamUtil, ILogger<CosmosClientUtil> logger,
         IHttpClientCache httpClientCache)
+        : this(config, logger, httpClientCache, new CosmosSystemTextJsonSerializer(memoryStreamUtil))
+    {
+    }
+
+    public CosmosClientUtil(IConfiguration config, IMemoryStreamUtil memoryStreamUtil, ILogger<CosmosClientUtil> logger,
+        IHttpClientCache httpClientCache, JsonSerializerContext jsonContext)
+        : this(config, logger, httpClientCache, new CosmosSystemTextJsonSerializer(memoryStreamUtil, jsonContext))
+    {
+    }
+
+    private CosmosClientUtil(IConfiguration config, ILogger<CosmosClientUtil> logger, IHttpClientCache httpClientCache,
+        CosmosSystemTextJsonSerializer serializer)
     {
         _logger = logger;
         _httpClientCache = httpClientCache;
@@ -75,7 +91,7 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
         _accountKey = config.GetStringStrict("Azure:Cosmos:AccountKey");
         _defaultClientKey = CreateClientKey(_endpoint, _accountKey);
 
-        _serializer = new CosmosSystemTextJsonSerializer(memoryStreamUtil);
+        _serializer = serializer;
 
         _clients = new SingletonDictionary<CosmosClient, string, string>(InitializeClient);
 
