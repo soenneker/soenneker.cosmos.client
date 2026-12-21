@@ -208,8 +208,8 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
         await _clients.DisposeAsync().NoSync();
 
-        foreach (string httpKey in _httpCacheKeys.Keys)
-            await _httpClientCache.Remove(httpKey).NoSync();
+        foreach (var entry in _httpCacheKeys)
+            await _httpClientCache.Remove(entry.Key).NoSync();
     }
 
     public void Dispose()
@@ -219,7 +219,7 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
         _clients.Dispose();
 
-        foreach (string httpKey in _httpCacheKeys.Keys)
-            _httpClientCache.RemoveSync(httpKey);
+        foreach (var entry in _httpCacheKeys)
+            _httpClientCache.RemoveSync(entry.Key);
     }
 }
