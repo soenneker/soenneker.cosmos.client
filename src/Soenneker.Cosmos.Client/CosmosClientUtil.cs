@@ -29,6 +29,18 @@ namespace Soenneker.Cosmos.Client;
 
 public sealed class CosmosClientUtil : ICosmosClientUtil
 {
+    private static readonly Action<ILogger, string, Exception?> _logInitializing =
+        LoggerMessage.Define<string>(LogLevel.Information, default,
+            "Initializing Cosmos client using endpoint: {endpoint}");
+
+    private static readonly Action<ILogger, string, Exception?> _logInitialized =
+        LoggerMessage.Define<string>(LogLevel.Information, default,
+            "Finished initializing Cosmos client using endpoint: {endpoint}");
+
+    private static readonly Action<ILogger, int, Exception?> _logTimeout =
+        LoggerMessage.Define<int>(LogLevel.Debug, default,
+            "Setting timeout for Cosmos to {timeout}s");
+
     private static readonly Sha256HashingUtil _sha256 = new();
 
     private readonly ILogger<CosmosClientUtil> _logger;
@@ -100,7 +112,7 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
     private async ValueTask<CosmosClient> InitializeClient(string key, string endpoint, string accountKey,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Initializing Cosmos client using endpoint: {endpoint}", endpoint);
+        _logInitializing(_logger, endpoint, null);
 
         string httpKey = $"{_httpCachePrefix}:{endpoint}";
         _httpCacheKeys.TryAdd(httpKey, 0);
@@ -117,7 +129,7 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
 
         var client = new CosmosClient(endpoint, accountKey, clientOptions);
 
-        _logger.LogInformation("Finished initializing Cosmos client using endpoint: {endpoint}", endpoint);
+        _logInitialized(_logger, endpoint, null);
 
         return client;
     }
@@ -137,7 +149,7 @@ public sealed class CosmosClientUtil : ICosmosClientUtil
                     const int timeoutSecs = 120;
 
                     if (state.logger.IsEnabled(LogLevel.Debug))
-                        state.logger.LogDebug("Setting timeout for Cosmos to {timeout}s", timeoutSecs);
+                        _logTimeout(state.logger, timeoutSecs, null);
 
                     httpClientOptions = new HttpClientOptions
                     {
